@@ -1,0 +1,4 @@
+
+INC = -I../../square/square \
+      -I../../square/squareadd \
+      -I../Leaf

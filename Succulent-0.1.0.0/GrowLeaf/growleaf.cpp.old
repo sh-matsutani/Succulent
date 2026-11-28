@@ -1,0 +1,271 @@
+#include <iostream>
+#include <cstdlib>
+#include <fstream>
+#include <strstream>
+#include <complex>
+#include <vector>
+#include <stack>
+#include <list>
+#include <string>
+#include <cassert>
+#include <iomanip>
+
+using namespace std;
+
+#include "definition.h"
+#include "square_all.h"
+
+#include "sucusfield.h"
+#include "sucussource.h"
+#include "leaf.h"
+#include "growleaf.h"
+
+
+//-------------------------------------------------------------------
+//       paramsleaf
+//-------------------------------------------------------------------
+//
+paramsleaf::paramsleaf(const paramsleaf& pl) {
+    setby(pl);
+}
+
+void paramsleaf::setby(const double& pos, const double& rad,
+               const double& vel,
+               const double& vel_extent,
+               const double& eI,  const double& eII,
+               const double& dist_min,
+               const double& ratio_distorsion,
+               const double& ratio_localglobal,
+               const double& deltat_leaves,
+               const double& epsratioI,
+               const double& epsratioII,
+               const int&    nvs, const int&    ncpnts) {
+     init_pos_          = pos;
+     init_rad_          = rad;
+     vel_ratio_         = vel;
+     vel_extension_     = vel_extent;
+     extI_              = eI;
+     extII_             = eII;
+     dist_min_          = dist_min;
+     ratio_distorsion_  = ratio_distorsion;
+     ratio_localglobal_ = ratio_localglobal;
+     deltat_leaves_     = deltat_leaves;
+     init_nvs_          = nvs;
+     init_ncpnts_       = ncpnts;
+     epsratioI_dfrm_cmp_  = epsratioI;
+     epsratioII_dfrm_cmp_ = epsratioII;
+     init_ds_          = (2.0 * PI * rad) / nvs;
+}
+
+
+void paramsleaf::setby(const paramsleaf& pl) {
+     init_pos_          = pl.init_pos_;
+     init_rad_          = pl.init_rad_;
+     vel_ratio_         = pl.vel_ratio_;
+     vel_extension_     = pl.vel_extension_;
+     extI_              = pl.extI_;
+     extII_             = pl.extII_;
+     dist_min_          = pl.dist_min_;
+     ratio_distorsion_  = pl.ratio_distorsion_;
+     ratio_localglobal_ = pl.ratio_localglobal_;
+     deltat_leaves_     = pl.deltat_leaves_;
+     init_ds_           = pl.init_ds_;
+     epsratioI_dfrm_cmp_  = pl.epsratioI_dfrm_cmp_;
+     epsratioII_dfrm_cmp_ = pl.epsratioII_dfrm_cmp_;
+     init_nvs_          = pl.init_nvs_;
+     init_ncpnts_       = pl.init_ncpnts_;
+}
+
+void paramsleaf::operator=(const paramsleaf& pl) {
+    setby(pl);
+}
+
+//-------------------------------------------------------------------
+//       growleaf
+//-------------------------------------------------------------------
+
+growleaf::growleaf(const paramsleaf& pleaf, const square& Sq) {
+    setby(pleaf, Sq);
+}
+
+growleaf::growleaf(const growleaf& Grow) {
+    setby(Grow);
+}
+
+void growleaf::setby(const paramsleaf& pleaf, const square& Sq) {
+    pleaf_ = pleaf;
+    Sq_    = &Sq;
+    comp_pntinit();
+}
+
+void growleaf::setby(const growleaf& Grow) {
+    pleaf_    = Grow.pleaf_;
+    Sq_       = Grow.Sq_;
+    pntinit_  = pntinit_; 
+}
+
+void growleaf::operator=(const growleaf& Grow) {
+    setby(Grow);
+}
+
+void growleaf::firstleaf(leaves& Lves) const {
+    double ipos = pleaf_.init_pos();
+    double irad = pleaf_.init_rad();
+    int    invs = pleaf_.init_nvs();
+    vectR2 c = vectR2(ipos, 0.0);
+    leaf L(Sq());
+    L.setby(c, invs, irad, Sq());
+    Lves.push_back(L);
+}
+
+void growleaf::generate(leaves& Lf, const sucusfield& Sf) const {
+    if (!dist_enough(Lf))     return;
+    if (!interval_enough(Lf)) return;
+
+    double irad = pleaf_.init_rad();
+    int    invs = pleaf_.init_nvs();
+    vectR2 minpnt;
+    find_minpnt(minpnt, Sf);
+    leaf L(Sq());
+    L.setby(minpnt, invs, irad, Sq());
+    if (Lf.isdisjoint(L)) Lf.push_back(L);
+}
+
+void growleaf::operator()(leaves&  Lf, const sucuscurrent& Sc,
+                                       const double& dt) const {
+    deformmove_basedt(Lf, Sc, dt);
+}
+
+bool growleaf::dist_enough(const leaves& Lf) const {
+    int nvs       = Lf.nlves();
+    const double& dist  = pleaf_.dist_min();
+    const leaf& L = Lf(nvs - 1);
+    if (L.rmin() > dist) return true;
+    return false;
+}
+
+bool growleaf::interval_enough(const leaves& Lf) const {
+    int nvs       = Lf.nlves();
+    const double& dt  = pleaf_.deltat_leaves();
+    const leaf& L = Lf(nvs - 1);
+    if (L.age() > dt) return true;
+    return false;
+}
+
+void growleaf::comp_pntinit() {
+    const double& initpos = pleaf_.init_pos();
+    const double& initrad = pleaf_.init_rad();
+    const int&    ncpnts  = pleaf_.init_ncpnts();
+    double dtheta = 2.0 * PI / ncpnts;
+    double theta  = 0.0;
+    pntinit_.resize(ncpnts); 
+    for (int i = 0; i < ncpnts; i ++) {
+	 pntinit_[i] = vectR2(initpos * cos(theta), initpos * sin(theta));
+	 theta += dtheta;
+    }
+}
+
+void growleaf::find_minpnt(vectR2& minpnt, const sucusfield& Sf) const {
+    const int&    ncpnts   = pleaf_.init_ncpnts();
+    minpnt = pntinit_[0];
+    double fmin = Sf(minpnt);
+    for (int i = 1; i < ncpnts; i ++) {
+        double fpnt = Sf(pntinit_[i]);
+        if (fmin > fpnt) {
+            fmin   = fpnt;
+            minpnt = pntinit_[i];
+        }
+    }
+}
+
+
+void growleaf::deformmove_basedt(leaves&  Lf, const sucuscurrent& Sc,
+                                              const double& dt) const {
+    const double& vr  = pleaf_.vel_ratio();
+    const double& ve  = pleaf_.vel_extension();
+    const double& rlg = pleaf_.ratio_localglobal();
+    const double& epsrI  = pleaf_.epsratioI_dfrm_cmp();
+    const double& epsrII = pleaf_.epsratioII_dfrm_cmp();
+    for (int i = 0; i < Lf.nlves(); i ++) {
+        vector<vectR2> grdf = Lf(i).get_grad(Sc());
+        vector<vectR2> ngrdf(Lf(i).nvs());
+        vector<double> dfdt(Lf(i).nvs());
+        vector<double> dv(Lf(i).nvs());
+        vectR2 cv(0.0, 0.0);
+        double ds_ave   = Lf(i).len() / Lf(i).nvs();
+        double eps_dfrm = epsrI * ds_ave * ds_ave;
+        for (int iv = 0; iv < Lf(i).nvs(); iv ++) {
+            cv += grdf[iv];
+        }
+	cv = cv / (double)Lf(i).nvs();
+        double cvabs = Norm(cv);
+	if (cvabs == 0.0) {
+            for (int iv = 0; iv < Lf(i).nvs(); iv ++) {
+                const vectR2& df = grdf[iv];
+                double df_abs = Norm(df);
+                if (df_abs == 0.0) dfdt[iv] = 1.0;
+                else {
+                    vectR2 ngrdf = df / df_abs;
+                    double ngrdft = Iprod(ngrdf, Lf(i).t(iv));
+                    dfdt[iv]      = fabsf(ngrdft);
+	        }
+            }
+        } else {
+            for (int iv = 0; iv < Lf(i).nvs(); iv ++) {
+                const vectR2& df = grdf[iv];
+                double df_abs = Norm(df);
+                if (df_abs == 0.0) dfdt[iv] = 1.0;
+                else {
+                    vectR2 ngrdf = df * (rlg         / df_abs) 
+                                 + cv * ((1.0 - rlg) / cvabs);
+                    double ngrdft = Iprod(ngrdf, Lf(i).t(iv));
+                    dfdt[iv]      = fabsf(ngrdft);
+	        }
+            }
+        }
+        for (int iv = 0; iv < Lf(i).nvs(); iv ++) {
+            dv[iv] = dt * growratio_t(dfdt[iv], cvabs);
+        }
+        const vectR2& cp = Lf(i).c();
+        double r = Norm(cp);
+        vectR2 vel;
+	if (r != 0.0) {
+            vectR2 dir =  cp / r;
+            vel        = (dt * vr) * cv + (dt * ve) * dir; 
+        } else {
+            vel        = (dt * vr) * cv;
+        }
+        Lf(i).deform_move(dv, vel, eps_dfrm, epsrII);
+	int nvs = Lf(i).len() / pleaf_.init_ds();
+	Lf(i).reform(nvs);
+    }
+    Lf.age(dt);
+    Lf.exist_redefined();
+}
+
+double growleaf::growratio_t(const double& dfdt,
+                                const double& cvabs) const {
+    const double& eI    = pleaf_.extI();
+    const double& eII   = pleaf_.extII();
+    const double& ratio = pleaf_.ratio_distorsion();
+    //return eI;
+    double gr = eI * (1.0 + ratio * dfdt * dfdt) * (1.0 + eII * cvabs); 
+    //double gr = eI * (1.0 + ratio * dfdt) * (1.0 + eII * cvabs); 
+    return gr;
+}
+
+double growleaf::growratio_n(const double& dfdn,
+                           const double& dfdnmax,
+                           const double& dfdnmin,
+                           const double& dfdnave) const {
+    const double& eI    = pleaf_.extI();
+    const double& eII   = pleaf_.extII();
+    const double  ratio = pleaf_.ratio_distorsion();
+    //return eI;
+    if (dfdnmax == dfdnmin) return eI;
+    double ndfdn = (dfdn - dfdnave) / (dfdnmax - dfdnmin);
+    double gr = eI *  (1.0 / (1.0 + eII * sqrt(fabsf(dfdn - dfdnave))) 
+                       + ratio * ndfdn * ndfdn * ndfdn); 
+    return gr;
+}
+

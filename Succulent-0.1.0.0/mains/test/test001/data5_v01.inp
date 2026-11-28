@@ -1,0 +1,60 @@
+
+
+class Mesh : public jparams {
+    double  xmax  =  18.0;
+    double  xmin  = -18.0;
+    double  ymax  =  12.0;
+    double  ymin  = -12.0;
+    int     nx    = 360;
+    int     ny    = 240;
+    bool    Debug = true;
+};
+
+class Leaf : public jparams {
+    string  type              = typeI;
+    double  init_pos          = 0.4;
+    double  init_rad          = 0.3;
+    double  vel_translation   =-0.00004; //= -v_c,0 (negative:toward lower psi)
+    double  vel_extension     = 0.0000;
+    double  vel_enlarge0      = 0.0012;
+    double  vel_enlargeI      = 0.00015;
+    double  vel_enlargeII     = 0.00001;
+    double  alph_translationI = 1.75;
+    double  vel_slow_age      = 0.0;
+    double  beta_enlargeI     = 0.0;
+    double  ratio_localglobal = 0.2;
+    double  dist_min      = 0.3;
+    double  deltat_leaves = 0.1;
+    double  epsratioI_dfrm_cmp = 1e-4;
+    double  epsratioII_dfrm_cmp = 1.2;
+    int     init_nvs    =  50;
+    int     init_ncpnts =  30;
+};
+
+class Diffuse : public jparams {
+    double diff_coef         = 0.1;   // diffusion coefficient (mu in paper)
+    double center_radius     = 0.1;
+    double center_strength   = 100;
+    double leaf_init_strength = 21;
+    double leaf_finl_strength = 5.25;
+    double leaf_age0         = 12.18;
+    double leaf_ageI         = 49.59;
+};
+
+class Progress : public jparams {
+    string type    =;
+    int    iterminal      = 18001;
+    int    ibegin_leaf    = 100;
+    int    interval_leaf  =    10;
+    double dt             = 0.02;
+    bool   Debug          = false;   // detailed messages of the time steps
+};
+
+class Output : public jparams {
+    string filehead    = out;
+    int    ibegin      =  1000;
+    int    iend        = 25000;
+    int    interval    =  1000;
+    int    iterminal   = 25000;
+    int    Dinterval   =  1000; // progress every Dinterval steps (0: none)
+};

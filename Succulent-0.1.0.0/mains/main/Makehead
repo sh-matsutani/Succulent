@@ -1,0 +1,32 @@
+
+
+INC = -I../../../basictools/definition \
+      -I../../../basictools/basicutils/src \
+      -I../../../basictools/iparams/src \
+      -I../../../square/square \
+      -I../../../square/squareadd \
+      -I../../Leaf \
+      -I../../SucusField \
+      -I../../SucusSource \
+      -I../../DiffuseSucus \
+      -I../../GrowLeaf \
+      -I../../progressSucus \
+      -I../../DispSucculent \
+      -I../input \
+      -I../init \
+
+LIN = \
+      -L../init/ -linit \
+      -L../input/ -linput_params \
+      -L../../DispSucculent -ldispsucculent \
+      -L../../progressSucus -lprogresssucus \
+      -L../../GrowLeaf -lgrowleaf \
+      -L../../DiffuseSucus -ldiffusesucus \
+      -L../../SucusSource -lsucussource \
+      -L../../SucusField -lsucusfield \
+      -L../../Leaf -lleaf \
+      -L../../../square/squareadd  -lsquareadd\
+      -L../../../square/square  -lsheafII\
+      -L../../../square/square  -lsquare\
+      -L../../../basictools/basicutils/src/ -lbasicutils \
+      -L../../../basictools/iparams/src/ -liparams \

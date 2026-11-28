@@ -1,0 +1,170 @@
+179,347d178
+< //-------------------------------------------------------
+< //    outpsucculent
+< //-------------------------------------------------------
+< 
+< outpsucculent::outpsucculent(const outpsucculent &OutpS) {
+<     setby(OutpS);
+< }
+< 
+< 
+< outpsucculent::outpsucculent(const int& ix,       const int& iy, 
+<                              const string& filehead);
+<     setby(ix, iy, filehead);
+< }
+< 
+< void outpsucculent::setby(const int& ix,       const int& iy, 
+<                           const string& filehead) {
+<     ix_       = ix;
+<     iy_       = iy;
+<     fnamex_   = fnamex(filehead);
+<     fnamey_   = fnamey(filehead);
+<     open();
+< }
+< 
+< void outpsucculent::setby(const outpsucculent &OutpS) {
+<     ix_       = OutpS.ix_;
+<     iy_       = OutpS.iy_;
+<     fnamex_   = OutpS.fnamex_;
+<     fnamey_   = OutpS.fnamey_;
+<     open();
+< }
+< 
+< void outpsucculent::operator=(const outpsucculent &OutpS) {
+<     setby(OutpS);
+< }
+< 
+< void outpsucculent::operator()(const sheaf<QsmpII, double>& o, 
+< 		               const double&       time) {
+<      xdir(o, time);
+<      ydir(o, time);
+< }
+< 
+< void outpsucculent::xdir(const sheaf<QsmpII, double>& o, const double& time);
+< void outpsucculent::ydir(const sheaf<QsmpII, double>& o, const double& time);
+< 
+< void outpsucculent::close() {
+< }
+< string outpsucculent::fnamex() const;
+< string outpsucculent::fnamey() const;
+< 
+< dispsucculent::dispsucculent(const square& Sqr, const string& name) {
+<     setby(Sqr, name);
+< }
+< 
+< dispsucculent::dispsucculent(const sheaf<QsmpII, double>& o, 
+<                              const string& name) {
+<     setby(o, name);
+< }
+< 
+< dispsucculent::dispsucculent(const dispsucculent& DispS) {
+<     setby(DispS);
+< }
+< 
+< void dispsucculent::setby(const square& Sqr, const string& name) {
+<     Idata_.setby(Sqr, name);
+<     Ddata_.setby(Sqr, name);
+< }
+< 
+< void dispsucculent::setby(const sheaf<QsmpII, double>& o, const string& name) {
+<     Idata_.setby(o,      name);
+<     Idata_.normalization();
+<     Ddata_.setby(o.S(),  name);
+< }
+< 
+< void dispsucculent::setby(const dispsucculent& DispS) {
+<     Idata_ = DispS.Idata_;
+<     Ddata_ = DispS.Ddata_;
+<     vtx_   = DispS.vtx_; 
+<     Tobmp_ = DispS.Tobmp_;
+< }
+< 
+< void dispsucculent::initialize() {
+<     const square& S = Idata_.S();
+<     for (iSqII isq  = S.SpII().begin(); 
+<                isq != S.SpII().end(); isq ++) {
+<         Idata_(isq) = 0.0;
+<     }
+<     Idata_.normalization();
+<     Ddata_.From(Idata_);
+<     Ddata_.normalization256();
+< }
+< 
+< void dispsucculent::initialize(const sheaf<QsmpII, double>& o) {
+<     Idata_.Img() = o;
+<     Idata_.normalization();
+<     Ddata_.From(Idata_);
+<     Ddata_.normalization256();
+< }
+< 
+< void dispsucculent::Tobmp() {
+<     Tobmp_(Ddata_);
+< }
+< 
+< void dispsucculent::TobmpImg() {
+<     Tobmp_(Idata_);
+< }
+< 
+< void dispsucculent::Ddata_contour(const int& nlines) {
+<     Ddata_.contor(Idata_, Idata_.name(), nlines, 255, 0);
+<     Tobmp_.inverseBW(true);
+< }
+< 
+< void dispsucculent::Ddata_contour(const vector<double>& dvalue) {
+<     vector<int> ivalue;
+<     ivalue.resize(2);
+<     ivalue[0] = 0;
+<     ivalue[1] = 255;
+<     Ddata_.contor(Idata_, Idata_.name(), dvalue, ivalue);
+<     Tobmp_.inverseBW(true);
+< }
+< 
+< void dispsucculent::Ddata_leaves(const leaves&  Lvs) {
+<     const int& nlves = Lvs.nlves();
+<     for (int il = 0; il < nlves; il ++) { 
+<         Ddata_polygon(Lvs(il).poly());
+<     }
+< }
+< 
+< void dispsucculent::Ddata_polygon(const polygon&  poly) {
+<     const square& S   = Idata_.S();
+<     const int&    nvs = poly.nvs();
+<     const double& dx  = S.dB().x;
+<     const double& dy  = S.dB().y;
+<     double dr = dx;
+<     if (dx > dy) dr = dy;
+<     const QsmpII& SpII = S.SpII();
+<     int Dot = 250;
+< 
+<     for (int iv = 0; iv < nvs; iv ++) { 
+< 	int ns = (poly.l(iv) / dr) + 3;
+< 	double ds = poly.l(iv) / (ns - 1); 
+< 	double s  = 0.0; 
+<         for (int is = 0; is < ns; is ++) { 
+< 	    vectR2 pnt  = s * poly.t(iv) + poly.v(iv);
+< 	    vectZ2 ipnt = SpII.ipos(pnt);
+< 	    iSqII  isq  = SpII.iserial(ipnt.x, ipnt.y);
+< 	    Ddata_(isq) = Dot;
+< 	    s += ds;
+<         }
+<     }
+<     Tobmp_.inverseBW(true);
+< }
+< 
+< string dispparameter::leafname(const int& it) const {
+<     ostringstream fname;
+<     fname << filehead_ << "F" << it << ".bmp";
+<     return fname.str();
+< }
+< 
+< string dispparameter::sucusname(const int& it) const {
+<     ostringstream fname;
+< 
+< string dispparameter::leafname(const int& it) const {
+<     ostringstream fname;
+<     fname << filehead_ << "F" << it << ".bmp";
+<     return fname.str();
+< }
+< 
+< string dispparameter::sucusname(const int& it) const {
+<     ostringstream fname;

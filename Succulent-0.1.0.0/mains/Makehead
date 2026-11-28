@@ -1,0 +1,14 @@
+
+INC = -I../../../basictools/definition \
+      -I../../../basictools/basicutils/src \
+      -I../../../basictools/iparams/src \
+      -I../../../square/square \
+      -I../../../square/squareadd \
+      -I../../Leaf \
+      -I../../SucusField \
+      -I../../SucusSource \
+      -I../../DiffuseSucus \
+      -I../../GrowLeaf \
+      -I../../progressSucus \
+      -I../../DispSucculent \
+      -I../../mains/input 

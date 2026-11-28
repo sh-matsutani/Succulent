@@ -1,0 +1,52 @@
+include ../../Makehead
+include Makehead
+
+SRC  = dispsucculent.cpp\
+
+HDR  = dispsucculent.h \
+
+
+POBJ = $(SRC:.cpp=.po)
+OBJ  = $(SRC:.cpp=.o)
+
+all : libdispsucculent.a
+
+perf3d  : libdispsucculent.a
+
+pperf3d : libdispsucculent.a
+
+libdispsucculent.a : $(OBJ)
+	$(AR) $@  $(OBJ)
+#	cp -f *.h ../include
+#	cp -f $@ ../lib
+
+
+dispsucculent.o   : dispsucculent.h 
+
+clean: pdfclean
+	rm -f *.o *.po *.a core*
+
+distclean: pdfclean
+	rm -f *.o *.po *.a core*
+
+# For printing:  make pdf  ->  DispSucculent.pdf  (headers first, then sources;
+# each file on a new page; 80 characters fit the width of A4;
+# a2ps makes A3 and ps2pdf reduces it to A4 for narrower margins)
+PRTOOLS = ../../srctools
+PRTFILE = $(wildcard *.h) $(wildcard *.cpp) $(wildcard *.c)
+
+DispSucculent.src: $(PRTFILE)
+	sh $(PRTOOLS)/connect.sh $(PRTFILE) > DispSucculent.src
+
+pdf: DispSucculent.src
+	a2ps -o DispSucculent.ps --portrait --no-header --borders=no \
+	--columns=1 --chars-per-line=80 --highlight-level=none \
+	--footer='- %s. -' \
+	--medium=A3 --encoding=latin1 DispSucculent.src
+	ps2pdf -sPAPERSIZE=a3 DispSucculent.ps DispSucculent_A3.pdf
+	ps2pdf -sPAPERSIZE=a4 -dFIXEDMEDIA -dPDFFitPage \
+	DispSucculent_A3.pdf DispSucculent.pdf
+	rm -f DispSucculent_A3.pdf
+
+pdfclean:
+	rm -f DispSucculent.src DispSucculent.ps DispSucculent.pdf DispSucculent_A3.pdf

@@ -1,0 +1,35 @@
+g++ -c -O2 -Wno-deprecated -Wno-non-template-friend -static -std=c++20 -I../../square/square -I../../square/squareadd -I../Leaf dispsucculent.cpp
+dispsucculent.cpp: In member function ‘void outpsucculent::xdir(const sheaf<qsimplexII, double>&, const double&)’:
+dispsucculent.cpp:226:22: error: ‘S’ was not declared in this scope; did you mean ‘Sq’?
+  226 |          iSqII isq = S.SpII().iserial(ix, spnt.y);
+      |                      ^
+      |                      Sq
+dispsucculent.cpp: In member function ‘void outpsucculent::ydir(const sheaf<qsimplexII, double>&, const double&)’:
+dispsucculent.cpp:234:20: error: ‘SqII’ was not declared in this scope; did you mean ‘iSqII’?
+  234 |      vectR2 minp = SqII.Smin();
+      |                    ^~~~
+      |                    iSqII
+dispsucculent.cpp:238:22: error: ‘S’ was not declared in this scope; did you mean ‘Sq’?
+  238 |          iSqII isq = S.SpII().iserial(spnt.x, iy);
+      |                      ^
+      |                      Sq
+dispsucculent.cpp: In member function ‘void outpsucculent::open()’:
+dispsucculent.cpp:252:47: error: ‘filenamex_’ was not declared in this scope; did you mean ‘fnamex_’?
+  252 |      if (!foutx_.is_open()) foutx_ = ofstream(filenamex_);
+      |                                               ^~~~~~~~~~
+      |                                               fnamex_
+dispsucculent.cpp:253:47: error: ‘filenamey_’ was not declared in this scope; did you mean ‘fnamey_’?
+  253 |      if (!fouty_.is_open()) fouty_ = ofstream(filenamey_);
+      |                                               ^~~~~~~~~~
+      |                                               fnamey_
+dispsucculent.cpp: In member function ‘std::string outpsucculent::fnamex(const std::string&) const’:
+dispsucculent.cpp:259:34: error: ‘it’ was not declared in this scope; did you mean ‘int’?
+  259 |     fname << filehead << "_x" << it << ".csv";
+      |                                  ^~
+      |                                  int
+dispsucculent.cpp: In member function ‘std::string outpsucculent::fnamey(const std::string&) const’:
+dispsucculent.cpp:265:34: error: ‘it’ was not declared in this scope; did you mean ‘int’?
+  265 |     fname << filehead << "_y" << it << ".csv";
+      |                                  ^~
+      |                                  int
+make: *** [../../Makehead:19: dispsucculent.o] Error 1
