@@ -1,0 +1,9 @@
+{
+  "title": "Succulent",
+  "upload_type": "software",
+  "description": "Succulent is the simulator used in \"A simple novel mathematical model of mathematical phyllotaxis\" by Ito, Kabata, Matsutani, Ohmori and Yamagishi. The input files of the five cases in the paper are in inputs/.",
+  "creators": [
+    {"name": "Matsutani, Shigeki"}
+  ],
+  "keywords": ["phyllotaxis", "moving boundary problem", "diffusion", "Fibonacci numbers", "simulation"]
+}
