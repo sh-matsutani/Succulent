@@ -5,6 +5,9 @@ Succulent is a numerical simulator of the mathematical model of phyllotaxis in
 > H. Ito, Y. Kabata, S. Matsutani, S. Ohmori and Y. Yamagishi,
 > *A simple novel mathematical model of mathematical phyllotaxis* (submitted).
 
+Version 0.1.0.0, the version used in the paper, is archived at Zenodo:
+<https://doi.org/10.5281/zenodo.24625836>
+
 A repulsive matter `psi` obeys the diffusion equation with sources;
 mathematical leaves, represented by polygons, are generated near the center,
 move and deform according to `psi` (front tracking of a moving-boundary problem).
